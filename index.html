@@ -1139,16 +1139,13 @@
             <form onsubmit="submitUserLogin(event)" class="p-5 space-y-3.5 text-xs sm:text-sm">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">ชื่อผู้ใช้งาน *</label>
-                    <input type="text" id="memberUsernameInput" required placeholder="กรอกชื่อผู้ใช้งาน (เช่น ridutt)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-ridNavy focus:outline-none">
+                    <input type="text" id="memberUsernameInput" required placeholder="กรอกชื่อผู้ใช้งาน" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-ridNavy focus:outline-none">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">รหัสผ่าน *</label>
-                    <input type="password" id="memberPasswordInput" required placeholder="กรอกรหัสผ่าน (เช่น rid2570)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-ridNavy focus:outline-none">
+                    <input type="password" id="memberPasswordInput" required placeholder="กรอกรหัสผ่าน " class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-ridNavy focus:outline-none">
                 </div>
-                <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
-                    <button type="button" onclick="quickEnterMemberMode()" class="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-ridEmerald font-extrabold text-xs">
-                        <i class="fa-solid fa-bolt mr-1"></i> เข้าสู่ระบบด่วน (1 คลิก)
-                    </button>
+                <div class="pt-2 flex flex-wrap items-center justify-end gap-2">
                     <div class="flex gap-2">
                         <button type="button" onclick="closeModal('userLoginModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">ปิด</button>
                         <button type="submit" class="px-5 py-2 rounded-xl bg-ridNavy hover:bg-ridRoyal text-amber-300 font-extrabold shadow">เข้าสู่ระบบ</button>
@@ -1170,16 +1167,13 @@
             <form onsubmit="submitStaffLogin(event)" class="p-5 space-y-3.5 text-xs sm:text-sm">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">ชื่อผู้ใช้งานเจ้าหน้าที่ *</label>
-                    <input type="text" id="staffUsernameInput" required placeholder="กรอกชื่อผู้ใช้งาน (admin_utt)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-ridNavy focus:outline-none">
+                    <input type="text" id="staffUsernameInput" required placeholder="กรอกชื่อผู้ใช้งาน " class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-ridNavy focus:outline-none">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">รหัสผ่าน *</label>
-                    <input type="password" id="staffPasswordInput" required placeholder="กรอกรหัสผ่าน (rid2570)" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-ridNavy focus:outline-none">
+                    <input type="password" id="staffPasswordInput" required placeholder="กรอกรหัสผ่าน" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-ridNavy focus:outline-none">
                 </div>
-                <div class="pt-2 flex flex-wrap items-center justify-between gap-2">
-                    <button type="button" onclick="quickEnterStaffMode()" class="px-3 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-ridEmerald font-extrabold text-xs">
-                        <i class="fa-solid fa-bolt mr-1"></i> เข้าใช้งานทันที (1 คลิก)
-                    </button>
+                <div class="pt-2 flex flex-wrap items-center justify-end gap-2">
                     <div class="flex gap-2">
                         <button type="button" onclick="closeModal('staffLoginModal')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">ยกเลิก</button>
                         <button type="submit" class="px-5 py-2 rounded-xl bg-ridNavy hover:bg-ridRoyal text-amber-300 font-extrabold shadow">เข้าสู่ระบบแก้ไข</button>
@@ -1499,44 +1493,105 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
     <script>
-        // ===== Firebase: เก็บข้อมูลเว็บไว้บนคลาวด์ =====
-        const FIREBASE_DB_URL = 'https://ridutt-8aeb0-default-rtdb.firebaseio.com';
+        // ===== Firebase: เก็บข้อมูลเว็บไว้บนคลาวด์ (เวอร์ชันเสถียร) =====
+        const FIREBASE_DB_URL = 'https://rid003-default-rtdb.asia-southeast1.firebasedatabase.app';
         const FIREBASE_PATH = 'utt_rid_portal/cms_v2';
-        let fbRef = null;
+        let fbDb = null, fbRef = null;
+        window.fbCloudStatus = 'unknown';   // unknown | ok | empty | error
+        window.fbOnline = false;
+        window.lastFirebaseOk = false;
+        window.lastFirebaseError = '';
         try {
             if (window.firebase) {
                 if (!firebase.apps.length) firebase.initializeApp({ databaseURL: FIREBASE_DB_URL });
-                fbRef = firebase.database().ref(FIREBASE_PATH);
+                fbDb = firebase.database();
+                fbRef = fbDb.ref(FIREBASE_PATH);
+                fbDb.ref('.info/connected').on('value', (snap) => {
+                    window.fbOnline = snap.val() === true;
+                    if (window.updateCloudBadge) window.updateCloudBadge();
+                });
             }
         } catch (e) { console.warn('Firebase init failed:', e); }
 
-        // เก็บเป็นข้อความ JSON เพื่อเลี่ยงปัญหา array/ค่าว่างของ Firebase
-        async function saveToFirebase(state) {
-            if (!fbRef) return false;
-            try {
-                const { images, ...core } = state;
-                await fbRef.set({
-                    core: JSON.stringify(core),
-                    images: JSON.stringify(images || {}),
-                    updatedAt: firebase.database.ServerValue.TIMESTAMP
-                });
-                return true;
-            } catch (e) { console.warn('Firebase save failed:', e); return false; }
+        function fbErrText(e) {
+            const code = (e && (e.code || e.message)) || 'unknown';
+            if (/PERMISSION_DENIED/i.test(code)) return 'ถูกปฏิเสธสิทธิ์ (ต้องตั้งค่า Rules ของ Realtime Database ให้เขียนได้)';
+            if (/NETWORK|OFFLINE|timeout/i.test(code)) return 'เชื่อมต่ออินเทอร์เน็ตไม่ได้';
+            return code;
         }
+        // คีย์รูปภาพต้องไม่มี . $ # [ ] /  => เข้ารหัสก่อนเก็บ
+        const fbEncKey = (k) => encodeURIComponent(k).replace(/\./g, '%2E');
+        const fbDecKey = (k) => { try { return decodeURIComponent(k); } catch (e) { return k; } };
 
+        // อ่านข้อมูลจากคลาวด์: คืน {status:'ok'|'empty'|'error', data}
         async function loadFromFirebase() {
-            if (!fbRef) return null;
+            if (!fbRef) { window.fbCloudStatus = 'error'; window.lastFirebaseError = 'โหลด Firebase SDK ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต)'; return { status: 'error', data: null }; }
             try {
                 const snap = await Promise.race([
                     fbRef.once('value'),
-                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 6000))
+                    new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 15000))
                 ]);
                 const v = snap.val();
-                if (!v || !v.core) return null;
+                if (!v || !v.core) { window.fbCloudStatus = 'empty'; return { status: 'empty', data: null }; }
                 const data = JSON.parse(v.core);
-                data.images = v.images ? JSON.parse(v.images) : {};
-                return data;
-            } catch (e) { console.warn('Firebase load failed:', e); return null; }
+                let images = {};
+                if (typeof v.images === 'string') { try { images = JSON.parse(v.images) || {}; } catch (e) {} }   // รูปแบบเก่า
+                if (v.imgs && typeof v.imgs === 'object') {
+                    Object.keys(v.imgs).forEach(k => { images[fbDecKey(k)] = v.imgs[k]; });
+                }
+                data.images = images;
+                window.fbCloudStatus = 'ok';
+                return { status: 'ok', data };
+            } catch (e) {
+                console.warn('Firebase load failed:', e);
+                window.fbCloudStatus = 'error';
+                window.lastFirebaseError = fbErrText(e);
+                return { status: 'error', data: null };
+            }
+        }
+
+        // ถ้าโหลดคลาวด์ไม่สำเร็จตอนเปิดหน้า ห้ามเขียนทับ ยกเว้นยืนยันได้ว่าคลาวด์ว่างจริง
+        async function fbEnsureSafeToWrite() {
+            if (window.fbCloudStatus === 'ok' || window.fbCloudStatus === 'empty') return true;
+            const r = await loadFromFirebase();
+            if (r.status === 'empty') return true;
+            if (r.status === 'ok') {
+                window.lastFirebaseError = 'ในคลาวด์มีข้อมูลอยู่แล้ว ระบบกันการเขียนทับ กรุณารีเฟรชหน้าเว็บแล้วแก้ไขใหม่';
+                return false;
+            }
+            return false;
+        }
+
+        let fbSaveChain = Promise.resolve(true);
+        // บันทึกขึ้นคลาวด์ทีละคิว (กันลำดับสลับ) และเก็บรูปแยกคีย์ (กันเกินขนาด)
+        function saveToFirebase(state) {
+            const snapshot = JSON.stringify(state);
+            fbSaveChain = fbSaveChain.then(async () => {
+                if (!fbRef) { window.lastFirebaseError = 'โหลด Firebase SDK ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต)'; return false; }
+                try {
+                    if (!(await fbEnsureSafeToWrite())) return false;
+                    const { images, ...core } = JSON.parse(snapshot);
+                    const imgs = {};
+                    const defs = (typeof DEFAULT_IMAGES !== 'undefined') ? DEFAULT_IMAGES : {};
+                    Object.keys(images || {}).forEach(k => {
+                        if (images[k] && images[k] !== defs[k]) imgs[fbEncKey(k)] = images[k];   // เก็บเฉพาะรูปที่เปลี่ยน
+                    });
+                    await fbRef.update({
+                        core: JSON.stringify(core),
+                        imgs: Object.keys(imgs).length ? imgs : null,
+                        images: null,   // ลบรูปแบบเก่า
+                        updatedAt: firebase.database.ServerValue.TIMESTAMP
+                    });
+                    window.fbCloudStatus = 'ok';
+                    window.lastFirebaseError = '';
+                    return true;
+                } catch (e) {
+                    console.warn('Firebase save failed:', e);
+                    window.lastFirebaseError = fbErrText(e);
+                    return false;
+                }
+            }).then(ok => { window.lastFirebaseOk = ok; if (window.updateCloudBadge) window.updateCloudBadge(); return ok; });
+            return fbSaveChain;
         }
     </script>
 
@@ -1858,12 +1913,6 @@
             }
         }
 
-        function quickEnterMemberMode() {
-            document.getElementById('memberUsernameInput').value = 'user';
-            document.getElementById('memberPasswordInput').value = 'ridutt03';
-            completeUserLogin('ผู้ใช้งานทั่วไป (user)', false);
-        }
-
         function submitUserLogin(e) {
             e.preventDefault();
             const user = document.getElementById('memberUsernameInput').value.trim();
@@ -1874,12 +1923,12 @@
                 return;
             }
 
-            if (user === 'admin_utt' && pass === 'rid2570') {
+            if (user === 'admin_utt' && pass === 'ridutt03') {
                 completeUserLogin('เจ้าหน้าที่ผู้ดูแล (admin_utt)', true);
             } else if ((user === 'user' && pass === 'ridutt03') || pass.length >= 4) {
                 completeUserLogin(user, false);
             } else {
-                showToast('รหัสผ่านไม่ถูกต้อง (ทดสอบใช้: user / ridutt03 หรือ admin_utt / rid2570)');
+                showToast('รหัสผ่านไม่ถูกต้อง (ทดสอบใช้: user / ridutt03 หรือ admin_utt / ridutt03)');
             }
         }
 
@@ -2031,7 +2080,8 @@
         }
 
         async function loadCmsFromStorage() {
-            let parsed = await loadFromFirebase();
+            const cloud = await loadFromFirebase();
+            let parsed = cloud.data;
             if (!parsed) parsed = await loadFromIndexedDb();
             if (!parsed) {
                 try {
@@ -2041,6 +2091,7 @@
                     console.error('Error reading localStorage:', err);
                 }
             }
+            window.__hadLocalData = !!parsed && cloud.status !== 'ok';
 
             if (parsed) {
                 const loadedImages = parsed.images || parsed.imageMap || {};
@@ -2065,7 +2116,7 @@
             updateLastSavedLabel();
             if (showMessage) {
                 if (savedOk) {
-                    showToast(window.lastFirebaseOk ? 'บันทึกข้อมูลขึ้นคลาวด์ Firebase เรียบร้อยแล้ว' : 'บันทึกในเครื่องแล้ว แต่ยังอัปขึ้น Firebase ไม่สำเร็จ (ตรวจสอบอินเทอร์เน็ต/Rules)');
+                    showToast(window.lastFirebaseOk ? 'บันทึกข้อมูลขึ้นคลาวด์ Firebase เรียบร้อยแล้ว' : 'บันทึกในเครื่องแล้ว แต่ยังอัปขึ้น Firebase ไม่สำเร็จ (สาเหตุ: ' + (window.lastFirebaseError || 'ไม่ทราบ') + ')');
                 } else {
                     showToast('เกิดข้อผิดพลาดในการบันทึกข้อมูลลงเบราว์เซอร์');
                 }
@@ -2239,7 +2290,7 @@
 
         function quickEnterStaffMode() {
             document.getElementById('staffUsernameInput').value = 'admin_utt';
-            document.getElementById('staffPasswordInput').value = 'rid2570';
+            document.getElementById('staffPasswordInput').value = 'ridutt03';
             isStaffLoggedIn = true;
             isInlineEditActive = true;
             isUserLoggedIn = true;
@@ -2259,10 +2310,10 @@
             e.preventDefault();
             const user = document.getElementById('staffUsernameInput').value.trim();
             const pass = document.getElementById('staffPasswordInput').value.trim();
-            if (user === 'admin_utt' && pass === 'rid2570') {
+            if (user === 'admin_utt' && pass === 'ridutt03') {
                 quickEnterStaffMode();
             } else {
-                showToast('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง (admin_utt / rid2570)');
+                showToast('ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง (admin_utt / ridutt03)');
             }
         }
 
@@ -3632,7 +3683,35 @@
 
             applyStaffModeUi();
             applyAccessControlUi();
+
+            // ย้ายข้อมูลที่เคยบันทึกในเครื่องขึ้นคลาวด์ครั้งแรก (เฉพาะเจ้าหน้าที่ และเมื่อคลาวด์ยังว่างจริง)
+            if (isStaffLoggedIn && window.fbCloudStatus === 'empty' && window.__hadLocalData) {
+                await saveAllCmsData(false);
+            }
+            if (window.updateCloudBadge) window.updateCloudBadge();
         });
+    </script>
+
+    <!-- ป้ายสถานะคลาวด์ (แสดงเฉพาะโหมดเจ้าหน้าที่) -->
+    <div id="cloudStatusBadge" style="display:none;position:fixed;left:12px;bottom:12px;z-index:9999;padding:6px 12px;border-radius:999px;font:700 12px/1.2 system-ui,sans-serif;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)"></div>
+    <script>
+        window.updateCloudBadge = function () {
+            const el = document.getElementById('cloudStatusBadge');
+            if (!el) return;
+            if (typeof isStaffLoggedIn === 'undefined' || !isStaffLoggedIn) { el.style.display = 'none'; return; }
+            let text, bg;
+            if (!window.fbOnline) { text = '☁️ ออฟไลน์ - ยังไม่ขึ้นคลาวด์'; bg = '#d97706'; }
+            else if (window.lastFirebaseError) { text = '☁️ บันทึกไม่สำเร็จ: ' + window.lastFirebaseError; bg = '#dc2626'; }
+            else if (window.fbCloudStatus === 'error') { text = '☁️ โหลดคลาวด์ไม่สำเร็จ'; bg = '#dc2626'; }
+            else { text = '☁️ เชื่อมต่อคลาวด์แล้ว'; bg = '#059669'; }
+            el.textContent = text; el.style.background = bg; el.style.display = 'block';
+        };
+        (function () {
+            const orig = window.applyStaffModeUi;
+            if (typeof orig === 'function') {
+                window.applyStaffModeUi = function () { const r = orig.apply(this, arguments); window.updateCloudBadge(); return r; };
+            }
+        })();
     </script>
 </body>
 </html>
