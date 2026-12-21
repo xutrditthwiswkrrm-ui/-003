@@ -169,6 +169,10 @@
                 <button onclick="openCmsDataModal('departments')" class="px-2.5 py-1 rounded-lg bg-ridEmerald hover:bg-ridEmeraldLight text-white font-bold transition flex items-center gap-1 border border-emerald-400/40">
                     <i class="fa-solid fa-sliders"></i> <span>จัดการงานแผนก/งบฯ/น้ำ</span>
                 </button>
+                <button onclick="openInboxModal()" id="inboxToolbarBtn" class="relative px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold transition flex items-center gap-1 border border-rose-300/40">
+                    <i class="fa-solid fa-inbox"></i> <span>กล่องข้อความ</span>
+                    <span id="inboxUnreadBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-ridDeep text-[10px] font-extrabold items-center justify-center">0</span>
+                </button>
                 <button onclick="saveAllCmsData(true)" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-ridDeep font-extrabold transition flex items-center gap-1">
                     <i class="fa-solid fa-floppy-disk"></i> <span>บันทึก</span>
                 </button>
@@ -710,7 +714,7 @@
                                 <span class="text-xs font-bold text-ridNavy leading-tight">งานแต่ละแผนก / ฝ่าย</span>
                             </button>
 
-                            <button onclick="requireUserLogin(() => openBudgetSystemModal())" class="locked-until-login group relative flex flex-col items-center text-center p-3 rounded-xl bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-400 shadow-sm transition">
+                            <button onclick="openProjectMapModal()" class="locked-until-login group relative flex flex-col items-center text-center p-3 rounded-xl bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-400 shadow-sm transition">
                                 <span class="protected-badge absolute top-2 right-2 text-[10px] text-amber-600"><i class="fa-solid fa-lock"></i></span>
                                 <div class="w-11 h-11 rounded-xl bg-teal-600 text-white group-hover:scale-105 flex items-center justify-center text-lg mb-2 shadow transition">
                                     <i class="fa-solid fa-map-location-dot"></i>
@@ -718,7 +722,7 @@
                                 <span class="text-xs font-bold text-ridNavy leading-tight">แผนที่พิกัดโครงการ</span>
                             </button>
 
-                            <button onclick="requireUserLogin(() => openInfoModal('watergroup'))" class="locked-until-login group relative flex flex-col items-center text-center p-3 rounded-xl bg-white hover:bg-cyan-50 border border-slate-200 hover:border-cyan-400 shadow-sm transition">
+                            <button onclick="openWaterGroupModal()" class="locked-until-login group relative flex flex-col items-center text-center p-3 rounded-xl bg-white hover:bg-cyan-50 border border-slate-200 hover:border-cyan-400 shadow-sm transition">
                                 <span class="protected-badge absolute top-2 right-2 text-[10px] text-amber-600"><i class="fa-solid fa-lock"></i></span>
                                 <div class="w-11 h-11 rounded-xl bg-cyan-600 text-white group-hover:scale-105 flex items-center justify-center text-lg mb-2 shadow transition">
                                     <i class="fa-solid fa-people-group"></i>
@@ -726,7 +730,7 @@
                                 <span class="text-xs font-bold text-ridNavy leading-tight">กลุ่มผู้ใช้น้ำชลประทาน</span>
                             </button>
 
-                            <button onclick="requireUserLogin(() => openInfoModal('ita'))" class="locked-until-login group relative flex flex-col items-center text-center p-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 hover:border-slate-400 shadow-sm transition">
+                            <button onclick="openItaCenterModal()" class="locked-until-login group relative flex flex-col items-center text-center p-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 hover:border-slate-400 shadow-sm transition">
                                 <span class="protected-badge absolute top-2 right-2 text-[10px] text-amber-600"><i class="fa-solid fa-lock"></i></span>
                                 <div class="w-11 h-11 rounded-xl bg-ridNavy text-amber-400 group-hover:scale-105 flex items-center justify-center text-lg mb-2 shadow transition">
                                     <i class="fa-solid fa-scale-balanced"></i>
@@ -1139,7 +1143,7 @@
             <form onsubmit="submitUserLogin(event)" class="p-5 space-y-3.5 text-xs sm:text-sm">
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">ชื่อผู้ใช้งาน *</label>
-                    <input type="text" id="memberUsernameInput" required placeholder="กรอกชื่อผู้ใช้งาน" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-ridNavy focus:outline-none">
+                    <input type="text" id="memberUsernameInput" required placeholder="กรอกชื่อผู้ใช้งาน (" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-ridNavy focus:outline-none">
                 </div>
                 <div>
                     <label class="block font-bold text-slate-700 mb-1">รหัสผ่าน *</label>
@@ -1425,6 +1429,27 @@
                     <button type="submit" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow">บันทึกแจ้งเหตุ</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- MODAL INBOX (ADMIN ONLY) -->
+    <div id="inboxModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+            <div class="bg-gradient-to-r from-rose-700 to-ridNavy text-white px-5 py-4 flex items-center justify-between border-b-2 border-amber-400 shrink-0">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-inbox text-amber-300"></i> กล่องข้อความรับเรื่อง
+                    <span class="text-[10px] font-bold bg-amber-400 text-ridDeep px-2 py-0.5 rounded-full"><i class="fa-solid fa-lock mr-1"></i>เฉพาะแอดมิน</span>
+                </h3>
+                <button onclick="closeModal('inboxModal')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 text-xs shrink-0">
+                <button data-inbox-filter="all" onclick="setInboxFilter('all')" class="inbox-filter-btn px-3 py-1 rounded-full font-bold border">ทั้งหมด</button>
+                <button data-inbox-filter="water" onclick="setInboxFilter('water')" class="inbox-filter-btn px-3 py-1 rounded-full font-bold border">ขอรับการสนับสนุนน้ำ</button>
+                <button data-inbox-filter="complaint" onclick="setInboxFilter('complaint')" class="inbox-filter-btn px-3 py-1 rounded-full font-bold border">แจ้งเหตุอุทกภัย/ภัยแล้ง</button>
+                <span id="inboxCountText" class="ml-auto text-slate-500"></span>
+                <button onclick="markAllInboxRead()" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold"><i class="fa-solid fa-check-double mr-1"></i>อ่านทั้งหมด</button>
+            </div>
+            <div id="inboxList" class="p-4 space-y-3 overflow-y-auto text-xs sm:text-sm"></div>
         </div>
     </div>
 
@@ -3530,18 +3555,34 @@
             openModal('complaintModal');
         }
 
-        function submitWaterRequest(e) {
-            e.preventDefault();
-            closeModal('requestWaterModal');
-            e.target.reset();
-            showToast('บันทึกคำร้องขอรับการสนับสนุนน้ำเรียบร้อยแล้ว เจ้าหน้าที่ฝ่ายจัดสรรน้ำจะติดต่อกลับโดยเร็วที่สุด');
+        function collectFormFields(form, labels) {
+            const els = Array.from(form.elements).filter(el => el.tagName !== 'BUTTON');
+            return labels.map((label, i) => ({ label, value: (els[i] && els[i].value || '').trim() }));
         }
 
-        function submitComplaint(e) {
+        async function submitWaterRequest(e) {
             e.preventDefault();
+            const form = e.target;
+            const fields = collectFormFields(form, [
+                'ชื่อ-นามสกุล ผู้ยื่นคำร้อง', 'เบอร์โทรศัพท์', 'พื้นที่อำเภอ',
+                'ประเภทการขอรับการสนับสนุน', 'รายละเอียดสถานที่และพื้นที่รับประโยชน์'
+            ]);
+            const ref = await submitInboxMessage('water', 'คำร้องขอรับการสนับสนุนน้ำ', fields);
+            closeModal('requestWaterModal');
+            form.reset();
+            showToast('ส่งคำร้องเรียบร้อยแล้ว เลขที่อ้างอิง ' + ref + ' เจ้าหน้าที่ฝ่ายจัดสรรน้ำจะติดต่อกลับโดยเร็วที่สุด');
+        }
+
+        async function submitComplaint(e) {
+            e.preventDefault();
+            const form = e.target;
+            const fields = collectFormFields(form, [
+                'หัวข้อเรื่องแจ้งเหตุ', 'ชื่อผู้แจ้ง', 'เบอร์โทรติดต่อกลับ', 'รายละเอียดเหตุการณ์และพิกัดสถานที่'
+            ]);
+            const ref = await submitInboxMessage('complaint', fields[0].value || 'แจ้งเหตุอุทกภัย/ภัยแล้ง', fields);
             closeModal('complaintModal');
-            e.target.reset();
-            showToast('ศูนย์ปฏิบัติการน้ำได้รับข้อมูลแจ้งเหตุแล้ว เลขที่อ้างอิง #RID-UTT-7024');
+            form.reset();
+            showToast('ศูนย์ปฏิบัติการน้ำได้รับข้อมูลแจ้งเหตุแล้ว เลขที่อ้างอิง ' + ref);
         }
 
         function openInfoModal(type) {
@@ -3712,6 +3753,370 @@
                 window.applyStaffModeUi = function () { const r = orig.apply(this, arguments); window.updateCloudBadge(); return r; };
             }
         })();
+    </script>
+
+    <!-- =====================================================================
+         ADMIN INBOX: รับข้อมูลจากฟอร์มสาธารณะ ดูได้เฉพาะแอดมิน
+         ===================================================================== -->
+    <script>
+        const INBOX_PATH = 'utt_rid_portal/inbox';
+        const INBOX_LOCAL_KEY = 'utt_rid_inbox_local';
+        let inboxItems = [];          // รายการที่แอดมินเห็น
+        let inboxFilter = 'all';
+        let inboxListening = false;
+
+        function inboxReadLocal() {
+            try { return JSON.parse(localStorage.getItem(INBOX_LOCAL_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function inboxWriteLocal(list) {
+            try { localStorage.setItem(INBOX_LOCAL_KEY, JSON.stringify(list)); } catch (e) {}
+        }
+
+        // ผู้ใช้ทั่วไปส่งได้ (เขียนอย่างเดียว) — อ่านได้เฉพาะแอดมินด้านล่าง
+        async function submitInboxMessage(type, title, fields) {
+            const now = Date.now();
+            const refNo = 'RID-UTT-' + (type === 'water' ? 'W' : 'C') + '-' + String(now).slice(-6);
+            const record = { type, title, fields, refNo, createdAt: now, read: false };
+            let sent = false;
+            try {
+                if (typeof fbDb !== 'undefined' && fbDb) {
+                    const pushRef = fbDb.ref(INBOX_PATH).push();
+                    await Promise.race([
+                        pushRef.set(record),
+                        new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 7000))
+                    ]);
+                    sent = true;
+                }
+            } catch (err) { console.warn('Inbox cloud save failed:', err); }
+            if (!sent) {
+                const list = inboxReadLocal();
+                list.push({ ...record, _local: true, _id: 'local_' + now });
+                inboxWriteLocal(list);
+            }
+            if (typeof isStaffLoggedIn !== 'undefined' && isStaffLoggedIn) refreshInboxFromLocalOnly();
+            return refNo;
+        }
+
+        function startInboxListener() {
+            if (inboxListening) return;
+            inboxListening = true;
+            try {
+                if (typeof fbDb !== 'undefined' && fbDb) {
+                    fbDb.ref(INBOX_PATH).on('value', (snap) => {
+                        const v = snap.val() || {};
+                        const cloud = Object.keys(v).map(k => ({ ...v[k], _id: k }));
+                        inboxItems = cloud.concat(inboxReadLocal());
+                        renderInbox();
+                    }, (err) => {
+                        console.warn('Inbox read denied:', err);
+                        inboxItems = inboxReadLocal();
+                        renderInbox();
+                    });
+                    return;
+                }
+            } catch (e) {}
+            inboxItems = inboxReadLocal();
+            renderInbox();
+        }
+        function stopInboxListener() {
+            try { if (inboxListening && fbDb) fbDb.ref(INBOX_PATH).off('value'); } catch (e) {}
+            inboxListening = false;
+            inboxItems = [];
+            renderInbox();
+        }
+        function refreshInboxFromLocalOnly() {
+            const cloud = inboxItems.filter(i => !i._local);
+            inboxItems = cloud.concat(inboxReadLocal());
+            renderInbox();
+        }
+
+        function openInboxModal() {
+            if (typeof isStaffLoggedIn === 'undefined' || !isStaffLoggedIn) {
+                showToast('กล่องข้อความนี้ดูได้เฉพาะแอดมิน กรุณาเข้าสู่โหมดเจ้าหน้าที่');
+                return;
+            }
+            startInboxListener();
+            renderInbox();
+            openModal('inboxModal');
+        }
+
+        function setInboxFilter(f) { inboxFilter = f; renderInbox(); }
+
+        function fmtInboxDate(ts) {
+            try {
+                return new Date(ts).toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+            } catch (e) { return ''; }
+        }
+
+        function renderInbox() {
+            const unread = inboxItems.filter(i => !i.read).length;
+            const badge = document.getElementById('inboxUnreadBadge');
+            if (badge) {
+                badge.textContent = unread > 99 ? '99+' : unread;
+                badge.classList.toggle('hidden', unread === 0);
+                badge.classList.toggle('inline-flex', unread > 0);
+            }
+            const list = document.getElementById('inboxList');
+            if (!list) return;
+
+            document.querySelectorAll('.inbox-filter-btn').forEach(b => {
+                const on = b.dataset.inboxFilter === inboxFilter;
+                b.className = 'inbox-filter-btn px-3 py-1 rounded-full font-bold border ' +
+                    (on ? 'bg-ridNavy text-white border-ridNavy' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100');
+            });
+
+            const items = inboxItems
+                .filter(i => inboxFilter === 'all' || i.type === inboxFilter)
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const countEl = document.getElementById('inboxCountText');
+            if (countEl) countEl.textContent = `${items.length} รายการ • ยังไม่อ่าน ${unread}`;
+
+            if (!items.length) {
+                list.innerHTML = '<div class="text-center text-slate-400 py-12"><i class="fa-regular fa-envelope-open text-4xl mb-3 block"></i>ยังไม่มีข้อความ</div>';
+                return;
+            }
+            list.innerHTML = items.map(it => {
+                const isWater = it.type === 'water';
+                const color = isWater ? 'emerald' : 'rose';
+                const fields = (it.fields || []).map(f =>
+                    `<div class="grid grid-cols-1 sm:grid-cols-[170px_1fr] gap-x-3 py-1 border-b border-slate-100 last:border-0">
+                        <div class="text-slate-500 font-semibold">${escapeHtml(f.label)}</div>
+                        <div class="text-slate-800 whitespace-pre-wrap break-words">${escapeHtml(f.value || '-')}</div>
+                    </div>`).join('');
+                const idAttr = escapeHtml(it._id || '');
+                return `
+                <div class="rounded-xl border ${it.read ? 'border-slate-200 bg-white' : 'border-' + color + '-400 bg-' + color + '-50/50'} p-3.5 shadow-sm">
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white ${isWater ? 'bg-emerald-600' : 'bg-rose-600'}">
+                            ${isWater ? 'ขอรับการสนับสนุนน้ำ' : 'แจ้งเหตุอุทกภัย/ภัยแล้ง'}
+                        </span>
+                        ${it.read ? '' : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-ridDeep">ใหม่</span>'}
+                        ${it._local ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600" title="ยังไม่ขึ้นคลาวด์ เห็นเฉพาะเครื่องนี้">เก็บในเครื่องนี้</span>' : ''}
+                        <span class="font-bold text-ridNavy">${escapeHtml(it.title || '')}</span>
+                        <span class="ml-auto text-[11px] text-slate-500">${escapeHtml(it.refNo || '')} • ${escapeHtml(fmtInboxDate(it.createdAt))}</span>
+                    </div>
+                    ${fields}
+                    <div class="mt-2.5 flex justify-end gap-2">
+                        ${it.read ? '' : `<button onclick="markInboxRead('${idAttr}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px]"><i class="fa-solid fa-check mr-1"></i>ทำเครื่องหมายว่าอ่านแล้ว</button>`}
+                        <button onclick="deleteInboxItem('${idAttr}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-600 hover:text-white text-slate-600 font-bold text-[11px] transition"><i class="fa-solid fa-trash mr-1"></i>ลบ</button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function inboxFind(id) { return inboxItems.find(i => i._id === id); }
+
+        async function markInboxRead(id) {
+            if (!isStaffLoggedIn) return;
+            const it = inboxFind(id);
+            if (!it) return;
+            if (it._local) {
+                inboxWriteLocal(inboxReadLocal().map(x => x._id === id ? { ...x, read: true } : x));
+                refreshInboxFromLocalOnly();
+            } else {
+                try { await fbDb.ref(INBOX_PATH + '/' + id).update({ read: true }); }
+                catch (e) { showToast('อัปเดตสถานะไม่สำเร็จ'); }
+            }
+        }
+        async function markAllInboxRead() {
+            if (!isStaffLoggedIn) return;
+            await Promise.all(inboxItems.filter(i => !i.read).map(i => markInboxRead(i._id)));
+        }
+        async function deleteInboxItem(id) {
+            if (!isStaffLoggedIn) return;
+            const it = inboxFind(id);
+            if (!it || !confirm('ต้องการลบข้อความนี้ถาวรหรือไม่?')) return;
+            if (it._local) {
+                inboxWriteLocal(inboxReadLocal().filter(x => x._id !== id));
+                refreshInboxFromLocalOnly();
+            } else {
+                try { await fbDb.ref(INBOX_PATH + '/' + id).remove(); }
+                catch (e) { showToast('ลบไม่สำเร็จ'); }
+            }
+        }
+
+        // เริ่ม/หยุดฟังข้อความตามสถานะแอดมิน
+        (function () {
+            const orig = window.applyStaffModeUi;
+            if (typeof orig === 'function') {
+                window.applyStaffModeUi = function () {
+                    const r = orig.apply(this, arguments);
+                    if (typeof isStaffLoggedIn !== 'undefined' && isStaffLoggedIn) startInboxListener();
+                    else { stopInboxListener(); closeModal('inboxModal'); }
+                    return r;
+                };
+            }
+        })();
+    </script>
+    <!-- ===== ปุ่มบริการ: แผนที่พิกัดโครงการ / กลุ่มผู้ใช้น้ำ / ศูนย์ ITA-OIT (แต่ละปุ่มมีหน้าที่ของตัวเอง) ===== -->
+    <script>
+    (function () {
+        // ---------- ข้อมูลที่แก้ไขได้ ----------
+        // พิกัดกลางอำเภอ (โดยประมาณ) ใช้เมื่อโครงการยังไม่มี lat/lng — ใส่ lat, lng ในโครงการเพื่อปักหมุดตรงจุดจริง
+        const DISTRICT_CENTER = {
+            'เมืองอุตรดิตถ์': [17.6200, 100.0990], 'ลับแล': [17.6870, 100.0490], 'พิชัย': [17.2830, 100.0970],
+            'ตรอน': [17.4830, 100.1170], 'ท่าปลา': [17.8000, 100.3800], 'น้ำปาด': [17.7560, 100.6690],
+            'ฟากท่า': [17.7000, 101.0000], 'บ้านโคก': [17.5500, 100.6500], 'ทองแสนขัน': [17.4500, 100.4000]
+        };
+        // ทำเนียบกลุ่มผู้ใช้น้ำ — "ข้อมูลตัวอย่าง" ให้แก้/เพิ่มรายการจริงที่นี่
+        const WATER_GROUPS = [
+            { name: 'กลุ่มผู้ใช้น้ำอ่างเก็บน้ำห้วยน้ำรี', district: 'ท่าปลา', source: 'อ่างเก็บน้ำห้วยน้ำรี', area: '', contact: '', phone: '' },
+            { name: 'กลุ่มผู้ใช้น้ำอ่างเก็บน้ำห้วยแม่เฉย', district: 'ลับแล', source: 'อ่างเก็บน้ำห้วยแม่เฉย', area: '', contact: '', phone: '' },
+            { name: 'กลุ่มผู้ใช้น้ำคลองตรอน', district: 'ตรอน', source: 'อ่างเก็บน้ำคลองตรอน', area: '', contact: '', phone: '' },
+            { name: 'กลุ่มผู้ใช้น้ำฝายผาจุก', district: 'เมืองอุตรดิตถ์', source: 'ฝายทดน้ำผาจุก', area: '', contact: '', phone: '' }
+        ];
+        // รายการเช็กลิสต์ OIT (ปรับให้ตรงกับข้อมูล MOIT ของปีที่ประเมิน)
+        const OIT_GROUPS = [
+            { t: 'ข้อมูลพื้นฐาน', c: 'sky', items: ['ข้อมูลหน่วยงาน/โครงสร้าง/อำนาจหน้าที่', 'ข้อมูลผู้บริหาร', 'ช่องทางการติดต่อหน่วยงาน', 'กฎหมายที่เกี่ยวข้อง', 'ข่าวประชาสัมพันธ์'] },
+            { t: 'การบริหารงานและการดำเนินงาน', c: 'emerald', items: ['แผนดำเนินงานประจำปี', 'รายงานผลการดำเนินงานรอบ 6 เดือน', 'รายงานผลการดำเนินงานประจำปี', 'คู่มือ/ขั้นตอนการให้บริการประชาชน', 'ผลการสำรวจความพึงพอใจ'] },
+            { t: 'การเงิน งบประมาณ และการจัดซื้อจัดจ้าง', c: 'amber', items: ['แผนการใช้จ่ายงบประมาณประจำปี', 'รายงานผลการใช้จ่ายงบประมาณ', 'แผนการจัดซื้อจัดจ้าง', 'สรุปผลการจัดซื้อจัดจ้างรายเดือน'] },
+            { t: 'บุคลากรและการป้องกันการทุจริต', c: 'rose', items: ['นโยบายการบริหารทรัพยากรบุคคล', 'ช่องทางร้องเรียนการทุจริต', 'มาตรการป้องกันการทุจริต', 'การเปิดเผยผลการจัดการเรื่องร้องเรียน'] }
+        ];
+        const COLORS = { sky: 'bg-sky-100 text-sky-800', emerald: 'bg-emerald-100 text-emerald-800', amber: 'bg-amber-100 text-amber-800', rose: 'bg-rose-100 text-rose-800' };
+        const esc = s => (typeof escapeHtml === 'function' ? escapeHtml(String(s ?? '')) : String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])));
+        const wrap = (id, title, icon, body) => `
+        <div id="${id}" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-2 sm:p-4">
+            <div class="bg-white rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl border-2 border-ridNavy">
+                <div class="bg-gradient-to-r from-ridNavy to-ridEmerald text-white px-5 py-3.5 flex items-center justify-between border-b-2 border-amber-400 shrink-0">
+                    <h3 class="font-bold text-sm sm:text-base text-amber-300 flex items-center gap-2"><i class="${icon}"></i> ${title}</h3>
+                    <button onclick="closeModal('${id}')" class="text-white/80 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>${body}
+            </div>
+        </div>`;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.body.insertAdjacentHTML('beforeend',
+                wrap('projectMapModal', 'แผนที่พิกัดโครงการ ชลประทานอุตรดิตถ์', 'fa-solid fa-map-location-dot', `
+                <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 text-xs shrink-0">
+                    <select id="mapDistrict" class="border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-slate-700"></select>
+                    <select id="mapCategory" class="border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-slate-700">
+                        <option value="all">ทุกหมวดโครงการ</option><option>ก่อสร้างแหล่งน้ำ</option><option>ปรับปรุงซ่อมแซม</option><option>ขุดลอกและกำจัดวัชพืช</option>
+                    </select>
+                    <span id="mapSummary" class="font-extrabold text-ridEmerald bg-emerald-100 px-3 py-1.5 rounded-lg"></span>
+                    <button onclick="closeModal('projectMapModal'); openBudgetSystemModal();" class="ml-auto px-3 py-1.5 rounded-lg bg-ridNavy text-white font-bold hover:bg-ridEmerald transition"><i class="fa-solid fa-table"></i> ดูตารางงบประมาณ</button>
+                </div>
+                <div class="flex-1 min-h-0 flex flex-col md:flex-row">
+                    <div id="mapList" class="md:w-80 max-h-48 md:max-h-none overflow-y-auto border-b md:border-b-0 md:border-r border-slate-200 text-xs divide-y"></div>
+                    <div class="flex-1 relative min-h-[320px]"><div id="projectMap" class="absolute inset-0"></div></div>
+                </div>
+                <div class="px-4 py-2 text-[11px] text-slate-500 bg-slate-50 border-t shrink-0">หมายเหตุ: โครงการที่ยังไม่ได้ระบุ lat/lng จะแสดงที่พิกัดโดยประมาณของอำเภอ</div>`) +
+                wrap('waterGroupModal', 'ทำเนียบกลุ่มผู้ใช้น้ำชลประทานจังหวัดอุตรดิตถ์', 'fa-solid fa-people-group', `
+                <div class="p-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2 text-xs shrink-0">
+                    <input id="wgSearch" placeholder="ค้นหาชื่อกลุ่ม / แหล่งน้ำ / ผู้ประสานงาน" class="border border-slate-300 rounded-lg px-3 py-1.5 w-64 max-w-full">
+                    <select id="wgDistrict" class="border border-slate-300 rounded-lg px-3 py-1.5 font-semibold text-slate-700"></select>
+                    <span id="wgSummary" class="font-extrabold text-cyan-800 bg-cyan-100 px-3 py-1.5 rounded-lg"></span>
+                    <button onclick="closeModal('waterGroupModal'); openRequestWaterModal();" class="ml-auto px-3 py-1.5 rounded-lg bg-ridEmerald text-white font-bold hover:bg-ridNavy transition"><i class="fa-solid fa-hand-holding-droplet"></i> ขอรับการสนับสนุนน้ำ</button>
+                </div>
+                <div id="wgBody" class="p-4 overflow-y-auto grid sm:grid-cols-2 gap-3 text-xs"></div>
+                <div class="px-4 py-2 text-[11px] text-slate-500 bg-slate-50 border-t shrink-0">ภาพรวม: กลุ่มบริหารการใช้น้ำชลประทาน (JMC) และกลุ่มพื้นฐานผู้ใช้น้ำรวมกว่า 85 กลุ่ม ครอบคลุมพื้นที่กว่า 485,200 ไร่ · รายการด้านบนเป็นข้อมูลตัวอย่าง รอเจ้าหน้าที่เพิ่มรายชื่อจริง</div>`) +
+                wrap('itaCenterModal', 'ศูนย์ข้อมูล ITA / OIT ปีงบประมาณ 2570', 'fa-solid fa-scale-balanced', `
+                <div class="p-4 bg-slate-50 border-b border-slate-200 shrink-0">
+                    <div class="flex items-center justify-between text-xs font-bold text-ridNavy mb-1"><span>ความคืบหน้าการเผยแพร่ข้อมูล OIT</span><span id="itaPct">0%</span></div>
+                    <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden"><div id="itaBar" class="bg-ridEmerald h-full rounded-full transition-all" style="width:0%"></div></div>
+                </div>
+                <div id="itaBody" class="p-4 overflow-y-auto grid md:grid-cols-2 gap-3 text-xs"></div>
+                <div class="px-4 py-3 bg-slate-50 border-t flex flex-wrap gap-2 justify-end shrink-0 text-xs">
+                    <button onclick="resetItaChecklist()" class="px-3 py-1.5 rounded-lg border border-slate-300 font-bold text-slate-600 hover:bg-slate-100">รีเซ็ตเช็กลิสต์</button>
+                    <a href="https://itas.nacc.go.th" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-ridNavy text-white font-bold hover:bg-ridEmerald transition"><i class="fa-solid fa-arrow-up-right-from-square"></i> ระบบ ITAS (ป.ป.ช.)</a>
+                </div>`));
+
+            document.getElementById('mapDistrict').innerHTML = '<option value="all">ทุกอำเภอ</option>' + Object.keys(DISTRICT_CENTER).map(d => `<option value="${d}">อ.${d}</option>`).join('');
+            document.getElementById('wgDistrict').innerHTML = '<option value="all">ทุกอำเภอ</option>' + Object.keys(DISTRICT_CENTER).map(d => `<option value="${d}">อ.${d}</option>`).join('');
+            ['mapDistrict', 'mapCategory'].forEach(id => document.getElementById(id).addEventListener('change', renderMap));
+            document.getElementById('wgSearch').addEventListener('input', renderWaterGroups);
+            document.getElementById('wgDistrict').addEventListener('change', renderWaterGroups);
+        });
+
+        // ---------- 1) แผนที่พิกัดโครงการ ----------
+        let map, layer, leafletReady;
+        function loadLeaflet() {
+            if (leafletReady) return leafletReady;
+            leafletReady = new Promise((ok, fail) => {
+                const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(css);
+                const js = document.createElement('script'); js.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js'; js.onload = ok; js.onerror = fail; document.head.appendChild(js);
+            });
+            return leafletReady;
+        }
+        function projPos(p, i) {
+            if (p.lat && p.lng) return [Number(p.lat), Number(p.lng)];
+            const c = DISTRICT_CENTER[p.district] || [17.62, 100.10];
+            const a = i * 2.4; return [c[0] + Math.sin(a) * 0.025, c[1] + Math.cos(a) * 0.025];
+        }
+        const progColor = v => v >= 100 ? '#059669' : v >= 50 ? '#d97706' : '#0284c7';
+        window.openProjectMapModal = async function () {
+            if (!hasPortalAccess()) { requireUserLogin(() => openProjectMapModal()); return; }
+            openModal('projectMapModal');
+            try { await loadLeaflet(); } catch (e) { showToast('โหลดแผนที่ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ต'); return; }
+            if (!map) {
+                map = L.map('projectMap').setView([17.62, 100.3], 9);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(map);
+                layer = L.layerGroup().addTo(map);
+            }
+            setTimeout(() => { map.invalidateSize(); renderMap(); }, 80);
+        };
+        function renderMap() {
+            if (!map) return;
+            const d = document.getElementById('mapDistrict').value, c = document.getElementById('mapCategory').value;
+            const rows = cmsState.budgetProjects.map((p, i) => ({ p, pos: projPos(p, i) })).filter(r => (d === 'all' || r.p.district === d) && (c === 'all' || r.p.category === c));
+            layer.clearLayers();
+            const list = document.getElementById('mapList'); list.innerHTML = '';
+            rows.forEach(({ p, pos }, k) => {
+                const m = L.circleMarker(pos, { radius: 9, color: '#fff', weight: 2, fillColor: progColor(p.progress), fillOpacity: 0.95 }).addTo(layer)
+                    .bindPopup(`<b>${esc(p.name)}</b><br>อ.${esc(p.district)} · ${esc(p.category)}<br>งบประมาณ ${Number(p.budget).toFixed(2)} ล้านบาท<br>ความคืบหน้า ${p.progress}% (${esc(p.status)})`);
+                const item = document.createElement('button');
+                item.className = 'w-full text-left p-3 hover:bg-sky-50 transition';
+                item.innerHTML = `<div class="font-bold text-ridNavy">${k + 1}. ${esc(p.name)}</div><div class="text-slate-500 mt-0.5">อ.${esc(p.district)} · ${Number(p.budget).toFixed(2)} ล้านบาท · <span style="color:${progColor(p.progress)}" class="font-bold">${p.progress}%</span></div>`;
+                item.onclick = () => { map.flyTo(pos, 13); m.openPopup(); };
+                list.appendChild(item);
+            });
+            if (!rows.length) list.innerHTML = '<div class="p-6 text-center text-slate-500">ไม่พบโครงการตามเงื่อนไข</div>';
+            else map.fitBounds(L.latLngBounds(rows.map(r => r.pos)), { padding: [40, 40], maxZoom: 12 });
+            const sum = rows.reduce((s, r) => s + Number(r.p.budget || 0), 0);
+            document.getElementById('mapSummary').innerText = `${rows.length} โครงการ | ${sum.toFixed(2)} ล้านบาท`;
+        }
+
+        // ---------- 2) ทำเนียบกลุ่มผู้ใช้น้ำ ----------
+        window.openWaterGroupModal = function () {
+            if (!hasPortalAccess()) { requireUserLogin(() => openWaterGroupModal()); return; }
+            renderWaterGroups(); openModal('waterGroupModal');
+        };
+        function renderWaterGroups() {
+            const q = document.getElementById('wgSearch').value.trim().toLowerCase(), d = document.getElementById('wgDistrict').value;
+            const rows = WATER_GROUPS.filter(g => (d === 'all' || g.district === d) && [g.name, g.source, g.contact, g.district].join(' ').toLowerCase().includes(q));
+            document.getElementById('wgSummary').innerText = `พบ ${rows.length} กลุ่ม`;
+            document.getElementById('wgBody').innerHTML = rows.map(g => `
+                <div class="rounded-xl border border-slate-200 p-3 hover:border-cyan-400 hover:shadow transition">
+                    <div class="font-bold text-ridNavy text-sm">${esc(g.name)}</div>
+                    <div class="text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-cyan-600 w-4"></i> อ.${esc(g.district)}</div>
+                    <div class="text-slate-600"><i class="fa-solid fa-droplet text-cyan-600 w-4"></i> แหล่งน้ำ: ${esc(g.source || '-')}</div>
+                    <div class="text-slate-600"><i class="fa-solid fa-user text-cyan-600 w-4"></i> ผู้ประสานงาน: ${esc(g.contact || 'รอเพิ่มข้อมูล')}</div>
+                    ${g.phone ? `<a href="tel:${esc(g.phone)}" class="inline-block mt-2 px-3 py-1 rounded-lg bg-cyan-600 text-white font-bold"><i class="fa-solid fa-phone"></i> ${esc(g.phone)}</a>` : ''}
+                </div>`).join('') || '<div class="col-span-full p-8 text-center text-slate-500">ไม่พบกลุ่มผู้ใช้น้ำตามเงื่อนไข</div>';
+        }
+
+        // ---------- 3) ศูนย์ ITA / OIT ----------
+        const ITA_KEY = 'oit2570_checklist';
+        const itaLoad = () => { try { return JSON.parse(localStorage.getItem(ITA_KEY)) || {}; } catch (e) { return {}; } };
+        const itaSave = s => { try { localStorage.setItem(ITA_KEY, JSON.stringify(s)); } catch (e) {} };
+        window.openItaCenterModal = function () {
+            if (!hasPortalAccess()) { requireUserLogin(() => openItaCenterModal()); return; }
+            renderIta(); openModal('itaCenterModal');
+        };
+        window.toggleItaItem = function (key) { const s = itaLoad(); s[key] = !s[key]; itaSave(s); renderIta(); };
+        window.resetItaChecklist = function () { if (confirm('ล้างเครื่องหมายเช็กลิสต์ทั้งหมด?')) { itaSave({}); renderIta(); } };
+        function renderIta() {
+            const s = itaLoad(); let done = 0, total = 0;
+            document.getElementById('itaBody').innerHTML = OIT_GROUPS.map((g, gi) => `
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <div class="px-3 py-2 font-bold ${COLORS[g.c]}">${esc(g.t)}</div>
+                    <div class="divide-y">${g.items.map((it, ii) => { const k = gi + '-' + ii; total++; if (s[k]) done++;
+                        return `<label class="flex items-start gap-2 p-2.5 cursor-pointer hover:bg-slate-50"><input type="checkbox" class="mt-0.5 accent-emerald-700" ${s[k] ? 'checked' : ''} onchange="toggleItaItem('${k}')"><span class="${s[k] ? 'line-through text-slate-400' : 'text-slate-700'}">${esc(it)}</span></label>`; }).join('')}</div>
+                </div>`).join('');
+            const pct = total ? Math.round(done * 100 / total) : 0;
+            document.getElementById('itaBar').style.width = pct + '%';
+            document.getElementById('itaPct').innerText = `${done}/${total} รายการ (${pct}%)`;
+        }
+    })();
     </script>
 </body>
 </html>
