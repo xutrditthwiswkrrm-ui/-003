@@ -4203,5 +4203,275 @@
         }
     })();
     </script>
+    <!-- ===== FX: ลูกเล่นตอนเลื่อน/คลิก (ลบทั้งบล็อกนี้เพื่อกลับเป็นแบบเดิม) ===== -->
+    <style>
+        #fxBar{position:fixed;top:0;left:0;height:4px;width:100%;transform-origin:0 50%;transform:scaleX(0);z-index:100;pointer-events:none;background:linear-gradient(90deg,#38bdf8,#34d399,#facc15,#f472b6);box-shadow:0 0 12px #38bdf8}
+        #fxTop{position:fixed;right:18px;bottom:84px;width:52px;height:52px;border-radius:50%;border:0;padding:4px;z-index:45;cursor:pointer;background:conic-gradient(#facc15 var(--p,0%),#ffffff55 0);box-shadow:0 8px 24px #0b254566;opacity:0;visibility:hidden;transform:translateY(20px) scale(.6);transition:.35s cubic-bezier(.34,1.56,.64,1)}
+        #fxTop.on{opacity:1;visibility:visible;transform:none}
+        #fxTop span{display:flex;width:100%;height:100%;border-radius:50%;align-items:center;justify-content:center;background:#0b2545;color:#facc15}
+        .fx-wait{opacity:0}
+        nav.sticky{transition:box-shadow .3s}
+        nav.fx-stuck{box-shadow:0 10px 30px #0b254580,0 4px 18px #facc1566}
+        .fx-ripple,.fx-spark{position:fixed;pointer-events:none;z-index:101;border-radius:50%}
+        .section-header-bar{position:relative;overflow:hidden}
+        .section-header-bar::after,.fx-shine::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#ffffff55,transparent);pointer-events:none}
+        .section-header-bar::after{animation:fxSweep 5s ease-in-out infinite}
+        .fx-shine{overflow:hidden}
+        .fx-shine:not(.absolute):not(.fixed){position:relative}
+        .fx-shine:hover::after{animation:fxSweep .8s ease}
+        @keyframes fxSweep{0%{left:-60%}45%,100%{left:130%}}
+        .fx-card{transition:transform .2s ease-out,box-shadow .2s,filter .2s}
+        .fx-card:hover{box-shadow:0 18px 32px -10px #0b254555,0 0 0 2px #38bdf866;filter:brightness(1.03)}
+        .fx-card i{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+        .fx-card:hover i{transform:scale(1.3) rotate(-8deg)}
+        .hero-slide.opacity-100>img{animation:fxZoom 7.5s ease-out both}
+        @keyframes fxZoom{from{transform:scale(1.18)}to{transform:scale(1)}}
+        .hero-slide.opacity-100>div.relative>*{animation:fxRise .8s cubic-bezier(.16,1,.3,1) both}
+        .hero-slide.opacity-100>div.relative>:nth-child(2){animation-delay:.12s}
+        .hero-slide.opacity-100>div.relative>:nth-child(3){animation-delay:.24s}
+        .hero-slide.opacity-100>div.relative>:nth-child(4){animation-delay:.36s}
+        @keyframes fxRise{from{opacity:0;transform:translateX(-60px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+        body.staff-editing .hero-slide>img,body.staff-editing .hero-slide>div.relative>*{animation:none}
+        @media (prefers-reduced-motion:reduce){
+            .section-header-bar::after,.fx-shine::after,.hero-slide>img,.hero-slide>div.relative>*{animation:none!important}
+        }
+    </style>
+    <script>
+    (function () {
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const editing = () => document.body.classList.contains('staff-editing') || (typeof isStaffLoggedIn !== 'undefined' && isStaffLoggedIn);
+        const add = (tag, id, html) => { const e = document.createElement(tag); e.id = id; e.innerHTML = html || ''; document.body.appendChild(e); return e; };
+
+        // แถบความคืบหน้าการเลื่อน + ปุ่มกลับขึ้นบน
+        const bar = add('div', 'fxBar');
+        const top = add('button', 'fxTop', '<span><i class="fa-solid fa-arrow-up"></i></span>');
+        top.type = 'button'; top.setAttribute('aria-label', 'กลับขึ้นด้านบน');
+        top.onclick = () => scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+        const nav = document.querySelector('nav.sticky');
+        const hero = document.getElementById('heroSlidesContainer');
+        let ticking = false;
+        function onScroll() {
+            ticking = false;
+            const max = document.documentElement.scrollHeight - innerHeight;
+            const p = max > 0 ? Math.min(1, scrollY / max) : 0;
+            bar.style.transform = `scaleX(${p})`;
+            top.style.setProperty('--p', p * 100 + '%');
+            top.classList.toggle('on', scrollY > 400);
+            if (nav) nav.classList.toggle('fx-stuck', nav.getBoundingClientRect().top <= 1);
+            if (hero && !calm) hero.querySelectorAll('.hero-slide>img').forEach(i => i.style.translate = `0 ${Math.min(scrollY, 600) * 0.25}px`);
+        }
+        addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+        onScroll();
+        if (calm) return;
+
+        // ตัวเลขวิ่ง (ไม่ทำในโหมดเจ้าหน้าที่ เพื่อไม่ให้ค่าที่บันทึกเพี้ยน)
+        function countUp(el) {
+            const original = el.textContent;
+            const m = original.match(/\d[\d,]*(\.\d+)?/);
+            if (!m || editing() || el.children.length) return;
+            const end = parseFloat(m[0].replace(/,/g, '')), dec = m[1] ? m[1].length - 1 : 0;
+            let start, last = original;
+            function step(t) {
+                if (el.textContent !== last) return;              // มีข้อมูลใหม่เข้ามา ให้หยุด
+                start = start || t;
+                const k = Math.min(1, (t - start) / 1400);
+                const v = (end * (1 - Math.pow(1 - k, 3))).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+                el.textContent = last = k < 1 && !editing() ? original.replace(m[0], v) : original;
+                if (el.textContent !== original) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        // ค่อย ๆ โผล่ตอนเลื่อนถึง
+        const moves = ['translateY(60px) scale(.94)', 'translateX(-60px)', 'translateX(60px)', 'perspective(900px) rotateX(18deg) translateY(50px)'];
+        const io = new IntersectionObserver(entries => {
+            let n = 0;
+            entries.forEach(en => {
+                if (!en.isIntersecting) return;
+                const el = en.target; io.unobserve(el); el.classList.remove('fx-wait');
+                el.animate([{ opacity: 0, transform: el.dataset.fxMove }, { opacity: 1, transform: 'none' }],
+                    { duration: 750, delay: Math.min(n++ * 90, 450), easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+                el.querySelectorAll('[data-cms-field^="water"][data-cms-field$="Vol"]').forEach(countUp);
+            });
+        }, { threshold: 0.08 });
+        document.querySelectorAll('#main-content section, #main-content aside, #main-content .lg\\:col-span-4 > *, #contact-footer > div > div').forEach((el, i) => {
+            if (el.matches('.lg\\:col-span-4')) return;
+            el.dataset.fxMove = el.closest('.lg\\:col-span-4') ? moves[2] : moves[[0, 3, 1][i % 3]];
+            el.classList.add('fx-wait'); io.observe(el);
+        });
+
+        // แสงวิ่งบนปุ่ม + การ์ดเอียง 3 มิติตามเมาส์
+        const cards = document.querySelectorAll('#eservice-section a, #eservice-section button.group, .sidebar-banner, #waterTabReservoir .grid > div');
+        cards.forEach(c => c.classList.add('fx-card', 'fx-shine'));
+        document.querySelectorAll('.hero-slide a, .hero-slide button:not(.cms-img-btn), #userAuthBtn').forEach(b => b.classList.add('fx-shine'));
+        if (hover) cards.forEach(c => {
+            c.addEventListener('pointermove', e => {
+                const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+                c.style.transform = `perspective(700px) rotateY(${x * 12}deg) rotateX(${-y * 12}deg) translateY(-5px) scale(1.03)`;
+            });
+            c.addEventListener('pointerleave', () => c.style.transform = '');
+        });
+
+        // คลิกแล้วมีวงน้ำกระเพื่อม + ประกายหยดน้ำ
+        function fly(cls, x, y, size, css, frames, ms) {
+            const d = document.createElement('div');
+            d.className = cls;
+            d.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px;${css}`;
+            document.body.appendChild(d);
+            d.animate(frames, { duration: ms, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).onfinish = () => d.remove();
+        }
+        document.addEventListener('click', e => {
+            if (!e.target.closest('a, button') || (!e.clientX && !e.clientY) || editing()) return;
+            const x = e.clientX, y = e.clientY;
+            [0, 1].forEach(i => fly('fx-ripple', x, y, 20, `border:2px solid ${i ? '#facc15' : '#38bdf8'}`,
+                [{ transform: 'scale(.3)', opacity: 1 }, { transform: `scale(${5 + i * 3})`, opacity: 0 }], 600 + i * 250));
+            const colors = ['#38bdf8', '#34d399', '#facc15', '#f472b6'];
+            for (let i = 0; i < 14; i++) {
+                const a = Math.PI * 2 * i / 14, dist = 35 + Math.random() * 45;
+                fly('fx-spark', x, y, 5 + Math.random() * 5, `background:${colors[i % 4]}`,
+                    [{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(a) * dist}px,${Math.sin(a) * dist + 25}px) scale(0)`, opacity: 0 }], 750);
+            }
+        }, true);
+
+        // หน้าต่างป๊อปอัปเด้งขึ้นมา
+        new MutationObserver(list => list.forEach(m => {
+            const el = m.target;
+            if (!el.matches('.fixed.inset-0') || el.classList.contains('hidden') || !/(^|\s)hidden(\s|$)/.test(m.oldValue || '')) return;
+            el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
+            if (el.firstElementChild) el.firstElementChild.animate(
+                [{ transform: 'scale(.7) translateY(50px)' }, { transform: 'none' }],
+                { duration: 450, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+        })).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
+    })();
+    </script>
+    <!-- ===== VIDEO: ใส่วิดีโอในกรอบวิดีทัศน์ (เก็บลิงก์ไว้ใน cmsState.fields.video1Url) ===== -->
+    <div id="videoLinkModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3">
+        <form id="videoLinkForm" class="bg-white rounded-2xl w-full max-w-md p-5 space-y-3 shadow-2xl border-2 border-ridNavy text-slate-700">
+            <div class="font-extrabold text-ridNavy"><i class="fa-solid fa-video text-rose-600 mr-1"></i> ใส่วิดีโอแนะนำหน่วยงาน</div>
+            <input id="videoLinkInput" type="url" placeholder="วางลิงก์วิดีโอ https://..." class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+            <p class="text-xs text-slate-500">รองรับ YouTube, Google Drive (ตั้งแชร์เป็น "ทุกคนที่มีลิงก์"), Facebook (โพสต์สาธารณะ) และไฟล์ .mp4 / .webm &nbsp;— เว้นว่างแล้วกดบันทึกเพื่อเอาวิดีโอออก</p>
+            <p id="videoLinkError" class="hidden text-xs font-bold text-rose-600">ลิงก์นี้ใช้ไม่ได้ กรุณาตรวจสอบอีกครั้ง</p>
+            <div class="flex justify-end gap-2 text-xs font-bold">
+                <button type="button" onclick="closeModal('videoLinkModal')" class="px-4 py-2 rounded-xl bg-slate-100">ยกเลิก</button>
+                <button type="submit" class="px-4 py-2 rounded-xl bg-ridEmerald text-white">บันทึกวิดีโอ</button>
+            </div>
+        </form>
+    </div>
+    <script>
+    (function () {
+        const cover = document.getElementById('cmsImgMedia0');
+        if (!cover) return;
+        const frame = cover.parentElement;
+
+        function parseVideo(raw) {
+            let u;
+            try { u = new URL(String(raw || '').trim()); } catch (e) { return null; }
+            if (u.protocol !== 'https:') return null;
+            const host = u.hostname.replace(/^(www|m)\./, '');
+            let m;
+            if (host === 'youtu.be' || host === 'youtube.com') {
+                const id = host === 'youtu.be' ? u.pathname.slice(1).split('/')[0]
+                    : u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|embed|live)\/([^/]+)/) || [])[1];
+                return /^[\w-]{11}$/.test(id || '') ? { type: 'iframe', src: 'https://www.youtube.com/embed/' + id + '?rel=0' } : null;
+            }
+            if (host === 'drive.google.com') {
+                const id = (m = u.pathname.match(/\/file\/d\/([\w-]+)/)) ? m[1] : u.searchParams.get('id');
+                return /^[\w-]+$/.test(id || '') ? { type: 'iframe', src: 'https://drive.google.com/file/d/' + id + '/preview' } : null;
+            }
+            if (host === 'facebook.com' || host === 'fb.watch')
+                return { type: 'iframe', src: 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(u.href) };
+            return /\.(mp4|webm|ogg)$/i.test(u.pathname) ? { type: 'video', src: u.href } : null;
+        }
+
+        function makePlayer(v) {
+            const el = document.createElement(v.type);
+            el.src = v.src;
+            el.style.cssText = 'width:100%;height:100%;border:0;background:#000';
+            if (v.type === 'video') { el.controls = true; el.preload = 'metadata'; el.playsInline = true; }
+            else {
+                el.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+                el.allowFullscreen = true;
+                el.referrerPolicy = 'strict-origin-when-cross-origin';
+                el.title = 'วิดีทัศน์แนะนำหน่วยงาน';
+            }
+            return el;
+        }
+
+        const current = () => parseVideo(cmsState.fields.video1Url);
+        const holder = document.createElement('div');
+        holder.className = 'absolute inset-0 hidden';
+        holder.onclick = e => e.stopPropagation();
+        frame.appendChild(holder);
+        const playIcon = frame.querySelector('.fa-play').closest('.absolute');
+        let shown = '';
+
+        function render() {
+            const v = hasPortalAccess() ? current() : null;
+            const key = v ? v.src : '';
+            if (key === shown) return;                       // ไม่โหลดซ้ำ วิดีโอที่เล่นอยู่จะไม่สะดุด
+            shown = key;
+            holder.replaceChildren(...(v ? [makePlayer(v)] : []));
+            holder.classList.toggle('hidden', !v);
+            cover.classList.toggle('invisible', !!v);
+            playIcon.classList.toggle('hidden', !!v);
+            frame.classList.toggle('h-36', !v);
+            frame.style.aspectRatio = v ? '16 / 9' : '';
+        }
+
+        // ปุ่มใส่วิดีโอ (เห็นเฉพาะโหมดแก้ไขของเจ้าหน้าที่)
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cms-img-btn absolute top-2 left-2 z-20 bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded shadow items-center gap-1';
+        btn.innerHTML = '<i class="fa-solid fa-video"></i> ใส่วิดีโอ';
+        const input = document.getElementById('videoLinkInput');
+        const error = document.getElementById('videoLinkError');
+        btn.onclick = e => {
+            e.stopPropagation();
+            input.value = cmsState.fields.video1Url || '';
+            error.classList.add('hidden');
+            openModal('videoLinkModal');
+        };
+        frame.appendChild(btn);
+
+        document.getElementById('videoLinkForm').onsubmit = async e => {
+            e.preventDefault();
+            if (!isStaffLoggedIn) return;
+            const url = input.value.trim();
+            if (url && !parseVideo(url)) { error.classList.remove('hidden'); return; }
+            cmsState.fields.video1Url = url;
+            closeModal('videoLinkModal');
+            render();
+            await saveAllCmsData(true);
+        };
+
+        // คลิกชื่อเรื่อง = เปิดดูจอใหญ่
+        const originalOpen = window.openVideoModal;
+        window.openVideoModal = function (title) {
+            if (document.body.classList.contains('staff-editing')) return;
+            const v = current();
+            originalOpen(title);
+            if (!v || !hasPortalAccess()) return;
+            const box = document.createElement('div');
+            box.style.aspectRatio = '16 / 9';
+            box.appendChild(makePlayer(v));
+            holder.replaceChildren();                        // หยุดตัวเล็กไม่ให้เสียงซ้อน
+            shown = '';
+            document.getElementById('infoModalBody').replaceChildren(box);
+        };
+        // ปิดหน้าต่างแล้วหยุดวิดีโอ
+        const modal = document.getElementById('infoDisplayModal');
+        new MutationObserver(() => {
+            if (!modal.classList.contains('hidden')) return;
+            if (modal.querySelector('#infoModalBody iframe, #infoModalBody video')) document.getElementById('infoModalBody').replaceChildren();
+            render();
+        }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+        const originalApply = window.applyCmsToDom;
+        window.applyCmsToDom = function () { originalApply.apply(this, arguments); render(); };
+        new MutationObserver(render).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        render();
+    })();
+    </script>
 </body>
 </html>
