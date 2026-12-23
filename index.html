@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>โครงการชลประทานอุตรดิตถ์ สำนักงานชลประทานที่ 3 กรมชลประทาน</title>
+    <!-- ไอคอนบนแท็บเบราว์เซอร์: ตรากรมชลประทาน -->
+    <link rel="icon" id="siteFavicon" href="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Emblem_of_the_Royal_Irrigation_Department.svg/960px-Emblem_of_the_Royal_Irrigation_Department.svg.png">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Prompt & Sarabun -->
@@ -4471,6 +4473,119 @@
         window.applyCmsToDom = function () { originalApply.apply(this, arguments); render(); };
         new MutationObserver(render).observe(document.body, { attributes: true, attributeFilter: ['class'] });
         render();
+    })();
+    </script>
+    <!-- ===== BG: พื้นหลังสายน้ำด้านข้าง (ลบทั้งบล็อกนี้เพื่อกลับเป็นพื้นหลังเดิม) ===== -->
+    <style>
+        body{background:#0b3a63}
+        body::before,body::after{content:"";position:fixed;left:0;right:0;pointer-events:none;z-index:-1}
+        body::before{top:0;bottom:0;background:
+            radial-gradient(ellipse 45% 40% at 0% 12%,#facc1555,transparent 70%),
+            radial-gradient(ellipse 40% 55% at 100% 45%,#2dd4bf66,transparent 70%),
+            linear-gradient(180deg,#0b2545 0%,#10558a 45%,#0e7c86 75%,#125c4a 100%)}
+        body::after{top:-600px;bottom:0;background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27600%27%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%2780%27%20r%3D%2714%27%20fill%3D%27%23bae6fd%27%20fill-opacity%3D%27.14%27%20stroke%3D%27%23e0f2fe%27%20stroke-opacity%3D%27.45%27/%3E%3Ccircle%20cx%3D%2735.1%27%20cy%3D%2775.1%27%20r%3D%272.8000000000000003%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.7%27/%3E%3Ccircle%20cx%3D%27210%27%20cy%3D%27210%27%20r%3D%276%27%20fill%3D%27%23bae6fd%27%20fill-opacity%3D%27.14%27%20stroke%3D%27%23e0f2fe%27%20stroke-opacity%3D%27.45%27/%3E%3Ccircle%20cx%3D%27207.9%27%20cy%3D%27207.9%27%20r%3D%271.2000000000000002%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.7%27/%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%27370%27%20r%3D%2722%27%20fill%3D%27%23bae6fd%27%20fill-opacity%3D%27.14%27%20stroke%3D%27%23e0f2fe%27%20stroke-opacity%3D%27.45%27/%3E%3Ccircle%20cx%3D%27112.3%27%20cy%3D%27362.3%27%20r%3D%274.4%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.7%27/%3E%3Ccircle%20cx%3D%27260%27%20cy%3D%27480%27%20r%3D%279%27%20fill%3D%27%23bae6fd%27%20fill-opacity%3D%27.14%27%20stroke%3D%27%23e0f2fe%27%20stroke-opacity%3D%27.45%27/%3E%3Ccircle%20cx%3D%27256.85%27%20cy%3D%27476.85%27%20r%3D%271.8%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.7%27/%3E%3Ccircle%20cx%3D%2760%27%20cy%3D%27540%27%20r%3D%275%27%20fill%3D%27%23bae6fd%27%20fill-opacity%3D%27.14%27%20stroke%3D%27%23e0f2fe%27%20stroke-opacity%3D%27.45%27/%3E%3Ccircle%20cx%3D%2758.25%27%20cy%3D%27538.25%27%20r%3D%271.0%27%20fill%3D%27%23fff%27%20fill-opacity%3D%27.7%27/%3E%3C/svg%3E");animation:bgRise 28s linear infinite}
+        .bg-waves{position:fixed;left:0;right:0;bottom:0;height:240px;z-index:-1;pointer-events:none}
+        .bg-waves i{position:absolute;inset:0;background-repeat:repeat-x;background-size:600px 100%;animation:bgFlow linear infinite}
+        .bg-waves i:nth-child(1){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27200%27%20viewBox%3D%270%200%20600%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%2338bdf8%27%20fill-opacity%3D%270.28%27%20d%3D%27M0%2080C100%2035%20200%2035%20300%2080S500%20125%20600%2080V200H0Z%27/%3E%3C/svg%3E");animation-duration:19s}
+        .bg-waves i:nth-child(2){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27200%27%20viewBox%3D%270%200%20600%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%2334d399%27%20fill-opacity%3D%270.3%27%20d%3D%27M0%20115C100%2070%20200%2070%20300%20115S500%20160%20600%20115V200H0Z%27/%3E%3C/svg%3E");animation-duration:13s;animation-direction:reverse}
+        .bg-waves i:nth-child(3){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27200%27%20viewBox%3D%270%200%20600%20200%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%23e0f2fe%27%20fill-opacity%3D%270.22%27%20d%3D%27M0%20150C100%20105%20200%20105%20300%20150S500%20195%20600%20150V200H0Z%27/%3E%3C/svg%3E");animation-duration:8s}
+        .portal-wrapper{box-shadow:0 0 0 4px #ffffff33,0 0 50px #38bdf899}
+        @keyframes bgRise{from{transform:translateY(600px)}to{transform:translateY(0)}}
+        @keyframes bgFlow{to{background-position-x:600px}}
+        @media (prefers-reduced-motion:reduce){body::after,.bg-waves i{animation:none!important}}
+        @media print{body::before,body::after,.bg-waves{display:none}}
+    </style>
+    <div class="bg-waves" aria-hidden="true"><i></i><i></i><i></i></div>
+    <!-- ===== HEADER FX: แบนเนอร์หัวเว็บเคลื่อนไหว (ลบทั้งบล็อกนี้เพื่อกลับเป็นแบบเดิม) ===== -->
+    <style>
+        #top>header{background-image:linear-gradient(110deg,#0b2545,#133c6e,#0e7490,#125c4a,#133c6e,#0b2545);background-size:300% 100%;animation:hdShift 18s ease-in-out infinite alternate}
+        .hd-fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+        .hd-fx i{position:absolute;left:0;right:0;bottom:0;height:60%;background-repeat:repeat-x;background-size:500px 100%;animation:hdWave linear infinite}
+        .hd-fx i:nth-child(1){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27500%27%20height%3D%2780%27%20viewBox%3D%270%200%20500%2080%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%2338bdf8%27%20fill-opacity%3D%270.22%27%20d%3D%27M0%2035C83%2013%20167%2013%20250%2035S417%2057%20500%2035V80H0Z%27/%3E%3C/svg%3E");animation-duration:14s}
+        .hd-fx i:nth-child(2){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27500%27%20height%3D%2780%27%20viewBox%3D%270%200%20500%2080%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%2334d399%27%20fill-opacity%3D%270.22%27%20d%3D%27M0%2048C83%2026%20167%2026%20250%2048S417%2070%20500%2048V80H0Z%27/%3E%3C/svg%3E");animation-duration:9s;animation-direction:reverse}
+        .hd-fx i:nth-child(3){background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27500%27%20height%3D%2780%27%20viewBox%3D%270%200%20500%2080%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20fill%3D%27%23e0f2fe%27%20fill-opacity%3D%270.14%27%20d%3D%27M0%2060C83%2038%20167%2038%20250%2060S417%2082%20500%2060V80H0Z%27/%3E%3C/svg%3E");animation-duration:6s}
+        .hd-fx b{position:absolute;bottom:-12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#7dd3fc66 45%,#7dd3fc22);animation:hdRise linear infinite}
+        .hd-fx u{position:absolute;top:0;bottom:0;left:-30%;width:18%;transform:skewX(-25deg);background:linear-gradient(90deg,transparent,#ffffff2e,transparent);animation:hdBeam 7s ease-in-out infinite}
+        #top>header .cms-img-wrapper{animation:hdFloat 4s ease-in-out infinite}
+        #top>header .cms-img-wrapper::before,#top>header .cms-img-wrapper::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px solid #facc15;pointer-events:none;animation:hdRing 2.8s ease-out infinite}
+        #top>header .cms-img-wrapper::after{animation-delay:1.4s;border-color:#38bdf8}
+        #top>header h1{background:linear-gradient(100deg,#fff 40%,#fde047 48%,#7dd3fc 54%,#fff 62%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:hdText 6s linear infinite}
+        body.staff-editing #top>header h1,body.staff-editing #top>header h1 *{animation:none;background:none;-webkit-text-fill-color:currentColor}
+        @keyframes hdShift{from{background-position:0 0}to{background-position:100% 0}}
+        @keyframes hdWave{to{background-position-x:500px}}
+        @keyframes hdRise{from{transform:translateY(0);opacity:0}15%{opacity:.9}to{transform:translateY(-230px);opacity:0}}
+        @keyframes hdBeam{0%{left:-30%}60%,100%{left:125%}}
+        @keyframes hdFloat{50%{transform:translateY(-6px)}}
+        @keyframes hdRing{from{transform:scale(.95);opacity:.9}to{transform:scale(1.35);opacity:0}}
+        @keyframes hdText{from{background-position:100% 0}to{background-position:-66% 0}}
+        @media (prefers-reduced-motion:reduce){#top>header,#top>header *,#top>header *::before,#top>header *::after{animation:none!important}}
+    </style>
+    <script>
+    (function () {
+        const header = document.querySelector('#top>header');
+        if (!header) return;
+        const fx = document.createElement('div');
+        fx.className = 'hd-fx';
+        fx.setAttribute('aria-hidden', 'true');
+        fx.innerHTML = '<i></i><i></i><i></i><u></u>';
+        for (let n = 0; n < 24; n++) {
+            const b = document.createElement('b'), size = 4 + Math.random() * 10;
+            b.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;animation-duration:${4 + Math.random() * 6}s;animation-delay:${-Math.random() * 10}s`;
+            fx.appendChild(b);
+        }
+        header.prepend(fx);
+    })();
+    </script>
+    <style>
+        /* ตราสัญลักษณ์: เต็มกรอบวงกลม ไม่มีวงสีขาวรอบ */
+        #top>header .cms-img-wrapper{padding:0;background:transparent}
+        #top>header .cms-img-wrapper{width:6rem;height:6rem}
+        @media (min-width:640px){#top>header .cms-img-wrapper{width:7.25rem;height:7.25rem}}
+        #cmsImgLogo{border-radius:50%;object-fit:contain;clip-path:circle(50%);aspect-ratio:1/1}
+    </style>
+    <script>
+    // ปรับขนาดตราให้พอดีวงกลม: ตัดขอบพื้นหลังสีอ่อน/โปร่งใสรอบตราออกอัตโนมัติ
+    (function () {
+        const logo = document.getElementById('cmsImgLogo');
+        if (!logo) return;
+        const FILL = 0.94;   // ปรับได้: มาก = ตราใหญ่ขึ้น
+        const apply = (k, cx, cy) => {
+            logo.style.transform = `translate(${(50 - cx) * k}%, ${(50 - cy) * k}%) scale(${k})`;
+            logo.style.clipPath = `circle(${50 / k}% at ${cx}% ${cy}%)`;
+        };
+        function fit() {
+            const src = logo.currentSrc || logo.src;
+            apply(FILL, 50, 50);
+            const probe = new Image();
+            probe.crossOrigin = 'anonymous';
+            probe.onload = () => {
+                if ((logo.currentSrc || logo.src) !== src) return;
+                const N = 240, c = document.createElement('canvas');
+                c.width = c.height = N;
+                const x = c.getContext('2d'), r = Math.min(N / probe.width, N / probe.height);
+                const w = probe.width * r, h = probe.height * r;
+                x.drawImage(probe, (N - w) / 2, (N - h) / 2, w, h);
+                let d;
+                try { d = x.getImageData(0, 0, N, N).data; } catch (e) { return; }
+                // เนื้อตรา = จุดที่ทึบและไม่ใช่สีอ่อน (ขาว/ครีม)
+                const ink = [];
+                let l = N, t = N, rt = 0, bt = 0;
+                for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
+                    const i = (py * N + px) * 4;
+                    if (d[i + 3] < 100 || .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2] > 190) continue;
+                    ink.push([px + .5, py + .5]);
+                    l = Math.min(l, px); rt = Math.max(rt, px + 1); t = Math.min(t, py); bt = Math.max(bt, py + 1);
+                }
+                if (Math.max(rt - l, bt - t) < N * .25) return;
+                const cx = (l + rt) / 2, cy = (t + bt) / 2;
+                // วัดจุดที่ไกลศูนย์กลางที่สุด เพื่อไม่ให้ขอบหรือตัวอักษรของตราโดนตัด
+                const far = ink.reduce((m, p) => Math.max(m, Math.hypot(p[0] - cx, p[1] - cy)), 0);
+                apply(Math.max(1, Math.min(2.2, FILL * (N / 2) / far)), cx / N * 100, cy / N * 100);
+            };
+            probe.src = src;
+        }
+        logo.addEventListener('load', fit);
+        if (logo.complete) fit();
     })();
     </script>
 </body>
