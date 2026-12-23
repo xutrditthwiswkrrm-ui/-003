@@ -1006,7 +1006,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8">
                     <div class="lg:col-span-5 space-y-3.5">
                         <div class="flex items-center gap-3">
-                            <div class="cms-img-wrapper w-12 h-12 rounded-full bg-white p-1 flex items-center justify-center shrink-0 border-2 border-amber-400">
+                            <div id="footerLogoBox" class="cms-img-wrapper w-12 h-12 rounded-full bg-white p-1 flex items-center justify-center shrink-0 border-2 border-amber-400">
                                 <img id="cmsImgFooterLogo" data-image-key="emblem" data-cms-img="emblem"
                                      src="https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Emblem_of_the_Royal_Irrigation_Department.svg/960px-Emblem_of_the_Royal_Irrigation_Department.svg.png"
                                      onerror="this.src='https://placehold.co/80x80/0b2545/eab308?text=RID'"
@@ -4785,12 +4785,14 @@
         #top>header .cms-img-wrapper{padding:0;background:transparent}
         #top>header .cms-img-wrapper{width:6rem;height:6rem}
         @media (min-width:640px){#top>header .cms-img-wrapper{width:7.25rem;height:7.25rem}}
-        #cmsImgLogo{border-radius:50%;object-fit:contain;clip-path:circle(50%);aspect-ratio:1/1}
+        #footerLogoBox{padding:0;background:transparent;width:4.5rem;height:4.5rem}
+        #cmsImgLogo,#cmsImgFooterLogo{border-radius:50%;object-fit:contain;clip-path:circle(50%);aspect-ratio:1/1}
     </style>
     <script>
     // ปรับขนาดตราให้พอดีวงกลม: ตัดขอบพื้นหลังสีอ่อน/โปร่งใสรอบตราออกอัตโนมัติ
     (function () {
-        const logo = document.getElementById('cmsImgLogo');
+        ['cmsImgLogo', 'cmsImgFooterLogo'].forEach(function (id) {
+        const logo = document.getElementById(id);
         if (!logo) return;
         const FILL = 0.94;   // ปรับได้: มาก = ตราใหญ่ขึ้น
         const apply = (k, cx, cy) => {
@@ -4830,6 +4832,7 @@
         }
         logo.addEventListener('load', fit);
         if (logo.complete) fit();
+    });
     })();
     </script>
 </body>
